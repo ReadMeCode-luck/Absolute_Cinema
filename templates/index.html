@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>КиноFlow | Современный онлайн-кинотеатр</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #000000;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f1119;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #e50914;
+            border-radius: 10px;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(5, 7, 12, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding: 14px 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 48px;
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.6rem;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+            color: #e50914;
+            filter: drop-shadow(0 0 8px rgba(229,9,20,0.4));
+        }
+
+        .logo-text {
+            background: linear-gradient(135deg, #e50914, #ff6b4a, #ffb347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 800;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 36px;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            color: #a0a8c5;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+            font-size: 0.95rem;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .nav-menu a::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #e50914;
+            transition: width 0.3s;
+        }
+
+        .nav-menu a:hover::after,
+        .nav-menu a.active::after {
+            width: 100%;
+        }
+
+        .nav-menu a:hover, .nav-menu a.active {
+            color: #ffffff;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: rgba(255,255,255,0.05);
+            border-radius: 40px;
+            padding: 8px 20px;
+            gap: 12px;
+            transition: all 0.3s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .search-box:focus-within {
+            background: rgba(255,255,255,0.12);
+            border-color: #e50914;
+        }
+
+        .search-box i {
+            color: #6c728f;
+        }
+
+        .search-box input {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 0.9rem;
+            outline: none;
+            width: 180px;
+        }
+
+        .search-box input::placeholder {
+            color: #4a5070;
+        }
+
+        .user-btn {
+            background: linear-gradient(135deg, #e50914, #ff2a3b);
+            border: none;
+            padding: 8px 28px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .user-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(229,9,20,0.4);
+        }
+
+        .hero {
+            margin-top: 72px;
+            position: relative;
+            height: 85vh;
+            min-height: 650px;
+            overflow: hidden;
+        }
+
+        .hero-slider {
+            position: relative;
+            height: 100%;
+            width: 100%;
+        }
+
+        .hero-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            background-size: cover;
+            background-position: center 30%;
+        }
+
+        .hero-slide.active {
+            opacity: 1;
+        }
+
+        .hero-slide::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, rgba(5,7,12,0.95) 0%, rgba(5,7,12,0.6) 50%, rgba(5,7,12,0.3) 100%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            padding: 0 48px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .hero-info {
+            max-width: 650px;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .hero-badge {
+            background: rgba(229,9,20,0.2);
+            backdrop-filter: blur(8px);
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            width: fit-content;
+            margin-bottom: 24px;
+            border: 1px solid rgba(229,9,20,0.5);
+            letter-spacing: 1px;
+        }
+
+        .hero-info h1 {
+            font-size: 4.5rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #fff, #e0e4ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-meta {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 24px;
+            color: #b9c3e6;
+            font-size: 0.9rem;
+        }
+
+        .hero-desc {
+            font-size: 1rem;
+            color: #cbd5ff;
+            line-height: 1.6;
+            margin-bottom: 32px;
+            opacity: 0.9;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #e50914, #ff2a3b);
+            padding: 14px 36px;
+            border-radius: 40px;
+            border: none;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(8px);
+            padding: 14px 36px;
+            border-radius: 40px;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(229,9,20,0.4);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+        }
+
+        .slider-nav {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            z-index: 10;
+        }
+
+        .slider-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.4);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .slider-dot.active {
+            width: 28px;
+            border-radius: 10px;
+            background: #e50914;
+        }
+
+        .genres-section {
+            margin: 60px 0 40px;
+        }
+
+        .genres {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .genre-tag {
+            background: rgba(255,255,255,0.05);
+            padding: 10px 35px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(4px);
+        }
+
+        .genre-tag:hover, .genre-tag.active {
+            background: #e50914;
+            border-color: #e50914;
+            transform: translateY(-2px);
+        }
+
+        .section {
+            padding: 40px 30px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 20px;
+            margin-bottom: 40px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 36px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            border-left: 4px solid #e50914;
+            padding-left: 20px;
+        }
+
+        .section-link {
+            color: #e50914;
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .section-link:hover {
+            gap: 12px;
+            color: #ff5a6e;
+        }
+
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 32px;
+        }
+
+        .movie-card {
+            background: linear-gradient(135deg, #121624, #0f1119);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 25px 40px -12px rgba(0,0,0,0.6);
+            border-color: rgba(229,9,20,0.3);
+        }
+
+        .movie-poster {
+            position: relative;
+            aspect-ratio: 2 / 3;
+            overflow: hidden;
+        }
+
+        .movie-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .movie-card:hover .movie-poster img {
+            transform: scale(1.08);
+        }
+
+        .movie-rating {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(4px);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #ffb43b;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .movie-year-badge {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            background: rgba(0,0,0,0.7);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+        }
+
+        .movie-info {
+            padding: 18px;
+        }
+
+        .movie-title {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .movie-genre {
+            font-size: 0.75rem;
+            color: #8b92b0;
+        }
+
+        .stats-section {
+            background: linear-gradient(135deg, #0a0c15, #05070c);
+            padding: 70px 0;
+            margin: 40px 0;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+            text-align: center;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #e50914;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: #8b92b0;
+            font-size: 0.9rem;
+        }
+
+        .features {
+            padding: 70px 0;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 50px;
+            text-align: center;
+        }
+
+        .feature-item {
+            padding: 30px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 24px;
+            transition: 0.3s;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .feature-item:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.05);
+            border-color: rgba(229,9,20,0.3);
+        }
+
+        .feature-item i {
+            font-size: 3rem;
+            color: #e50914;
+            margin-bottom: 20px;
+        }
+
+        .feature-item h3 {
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+        }
+
+        .feature-item p {
+            color: #9aa3c2;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .footer {
+            background: #030408;
+            padding: 60px 0 30px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            margin-top: 40px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 50px;
+            margin-bottom: 50px;
+        }
+
+        .footer-col h4 {
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            color: #e50914;
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col li {
+            margin-bottom: 12px;
+        }
+
+        .footer-col a {
+            color: #8b92b0;
+            text-decoration: none;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .footer-col a:hover {
+            color: #e50914;
+            padding-left: 5px;
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            color: #5f6788;
+            font-size: 0.85rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #8b92b0;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                padding: 0 24px;
+            }
+            .hero-info h1 {
+                font-size: 3rem;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .features-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-inner {
+                flex-direction: column;
+            }
+            .nav-menu {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 20px;
+            }
+            .hero {
+                margin-top: 140px;
+                height: auto;
+                padding: 60px 0;
+                min-height: auto;
+            }
+            .hero-info h1 {
+                font-size: 2rem;
+            }
+            .movies-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 20px;
+            }
+            .hero-buttons {
+                flex-direction: column;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="container header-inner">
+            <div class="logo">
+                <i class="fas fa-clapperboard logo-icon"></i>
+                <span class="logo-text">КиноFlow</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a class="active">Главная</a></li>
+                <li><a>Фильмы</a></li>
+                <li><a>Сериалы</a></li>
+                <li><a>Трейлеры</a></li>
+                <li><a>Новинки</a></li>
+            </ul>
+            <div style="display: flex; gap: 12px;">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Поиск фильмов...">
+                </div>
+                <button class="user-btn"><i class="fas fa-user"></i> Войти</button>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-slider" id="heroSlider">
+            <div class="hero-slide active" style="background-image: url('https://cs14.pikabu.ru/post_img/2024/05/31/6/og_og_1717143935248094255.jpg')" data-movie-id="1">
+                <div class="hero-content">
+                    <div class="hero-info">
+                        <div class="hero-badge"><i class="fas fa-fire"></i> ПРЕМЬЕРА НЕДЕЛИ</div>
+                        <h1>Дюна: Часть вторая</h1>
+                        <div class="hero-meta">
+                            <span><i class="fas fa-star" style="color:#ffb43b;"></i> 8.7 IMDb</span>
+                            <span><i class="far fa-clock"></i> 2ч 46мин</span>
+                            <span><i class="fas fa-ticket-alt"></i> Билеты от 490₽</span>
+                        </div>
+                        <p class="hero-desc">
+                            Пол Артрейдис объединяется с фрименами, чтобы отомстить заговорщикам,
+                            уничтожившим его семью. Эпическое путешествие по Арракису продолжается...
+                        </p>
+                        <div class="hero-buttons">
+                            <button class="btn-primary" data-movie-id="1"><i class="fas fa-play"></i> Трейлер</button>
+                            <button class="btn-secondary buy-ticket-btn" data-movie-id="1"><i class="fas fa-ticket-alt"></i> Купить билет</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-slide" style="background-image: url('https://avatars.mds.yandex.net/i?id=30b77092b8885a35c10a7be5f2b0edd3_l-12421307-images-thumbs&n=13')" data-movie-id="2">
+                <div class="hero-content">
+                    <div class="hero-info">
+                        <div class="hero-badge"><i class="fas fa-crown"></i> БЛОКБАСТЕР</div>
+                        <h1>Аватар: Пламя и пепел</h1>
+                        <div class="hero-meta">
+                            <span><i class="fas fa-star" style="color:#ffb43b;"></i> 7.9 IMDb</span>
+                            <span><i class="far fa-clock"></i> 3ч 17мин</span>
+                            <span><i class="fas fa-ticket-alt"></i> Билеты от 450₽</span>
+                        </div>
+                        <p class="hero-desc">
+                            Джейк Салли, Нейтири и их дети переживают смерть Нетейама. Противостояние с корпорацией RDA обостряется, и теперь семье предстоит столкнуться с враждебным племенем На`ви во главе с Варанг.
+                        </p>
+                        <div class="hero-buttons">
+                            <button class="btn-primary" data-movie-id="2"><i class="fas fa-play"></i> Трейлер</button>
+                            <button class="btn-secondary buy-ticket-btn" data-movie-id="2"><i class="fas fa-ticket-alt"></i> Купить билет</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slider-nav" id="sliderNav">
+            <div class="slider-dot active"></div>
+            <div class="slider-dot"></div>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="genres-section animate">
+            <div class="genres" id="genreFilters">
+                <span class="genre-tag active" data-genre="all">Все</span>
+                <span class="genre-tag" data-genre="action">Боевик</span>
+                <span class="genre-tag" data-genre="fantasy">Фэнтези</span>
+                <span class="genre-tag" data-genre="drama">Драма</span>
+                <span class="genre-tag" data-genre="comedy">Комедия</span>
+                <span class="genre-tag" data-genre="thriller">Триллер</span>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title">Популярное сейчас</h2>
+                <a class="section-link">Все фильмы <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="movies-grid" id="popularMoviesGrid">
+                <div class="loading">Загрузка фильмов...</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title">Новинки и премьеры</h2>
+                <a class="section-link">Смотреть все <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="movies-grid" id="newMoviesGrid">
+                <div class="loading">Загрузка фильмов...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-section">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number" id="moviesCount">0</div>
+                    <div class="stat-label">Фильмов в каталоге</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">50K+</div>
+                    <div class="stat-label">Счастливых зрителей</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">Онлайн-поддержка</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">4K</div>
+                    <div class="stat-label">IMAX Качество</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title">Рекомендуем к просмотру</h2>
+                <a class="section-link">Еще <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="movies-grid" id="recommendedGrid">
+                <div class="loading">Загрузка фильмов...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="features">
+        <div class="container">
+            <div class="features-grid">
+                <div class="feature-item">
+                    <i class="fas fa-4k"></i>
+                    <h3>4K Ultra HD & IMAX</h3>
+                    <p>Максимальное качество изображения и звука для полного погружения</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-ticket-alt"></i>
+                    <h3>Мгновенная покупка</h3>
+                    <p>Билеты онлайн без очередей и комиссии</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-vr-cardboard"></i>
+                    <h3>VR-кинотеатр</h3>
+                    <p>Новый уровень погружения с виртуальной реальностью</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h4>КиноFlow</h4>
+                    <ul>
+                        <li><a>О нас</a></li>
+                        <li><a>Вакансии</a></li>
+                        <li><a>Партнерам</a></li>
+                        <li><a>Реклама</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Зрителям</h4>
+                    <ul>
+                        <li><a>Билеты онлайн</a></li>
+                        <li><a>Акции и скидки</a></li>
+                        <li><a>Клуб лояльности</a></li>
+                        <li><a>Мобильное приложение</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Помощь</h4>
+                    <ul>
+                        <li><a>Вопросы и ответы</a></li>
+                        <li><a>Поддержка 24/7</a></li>
+                        <li><a>Правила возврата</a></li>
+                        <li><a>Контакты</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Мы в соцсетях</h4>
+                    <ul>
+                        <li><a><i class="fab fa-vk"></i> VKontakte</a></li>
+                        <li><a><i class="fab fa-telegram"></i> Telegram</a></li>
+                        <li><a><i class="fab fa-youtube"></i> YouTube</a></li>
+                        <li><a><i class="fab fa-instagram"></i> Instagram</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                © 2025 КиноFlow — современный онлайн-кинотеатр. Все права защищены.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // API URL
+        const API_URL = '/cinema/api/';
+
+        // Глобальные данные
+        let allMovies = [];
+
+        // Функция перехода на страницу бронирования
+        function goToBooking(movieId) {
+            if (movieId) {
+                window.location.href = `/cinema/buy-ticket/?movie_id=${movieId}`;
+            } else {
+                console.error('Movie ID not found');
+                alert('Ошибка: фильм не найден');
+            }
+        }
+
+        // Загрузка фильмов из Django
+        async function loadMoviesFromServer() {
+            try {
+                const response = await fetch(`${API_URL}movies/`);
+                allMovies = await response.json();
+
+                // Обновляем счетчик фильмов
+                document.getElementById('moviesCount').innerText = allMovies.length;
+
+                // Заполняем сетки
+                populateGrids();
+            } catch (error) {
+                console.error('Ошибка загрузки фильмов:', error);
+                // Демо-данные на случай ошибки
+                useDemoData();
+            }
+        }
+
+        // Демо-данные (на случай если сервер не отвечает)
+        function useDemoData() {
+            allMovies = [
+                { id: 1, title: "Дюна: Часть вторая", year: 2024, rating: 8.7, poster: "https://image.tmdb.org/t/p/w500/8b8d8wFfMqU4u3cQ9qVrK7fXv2E.jpg", genre: "fantasy", isNew: true, isPopular: true },
+                { id: 2, title: "Мастер и Маргарита", year: 2024, rating: 7.9, poster: "https://image.tmdb.org/t/p/w500/8aUvXJfM4rqW5nZcLxY6kP9dRtS.jpg", genre: "drama", isNew: true, isPopular: true },
+                { id: 3, title: "Фуриоса: Хроники Безумного Макса", year: 2024, rating: 8.2, poster: "https://image.tmdb.org/t/p/w500/9tYqFQvGqYfVpLmN8xWzKjRcHbS.jpg", genre: "action", isNew: true, isPopular: true },
+                { id: 4, title: "Оппенгеймер", year: 2023, rating: 8.5, poster: "https://image.tmdb.org/t/p/w500/8Gxv8gSfcU6y5mTZ8YjVkQxZ6fN.jpg", genre: "drama", isNew: false, isPopular: true },
+                { id: 5, title: "Барби", year: 2023, rating: 7.3, poster: "https://image.tmdb.org/t/p/w500/5xP3XcZ8xYpLqW9nRvMkFjG6bHs.jpg", genre: "comedy", isNew: false, isPopular: true },
+                { id: 6, title: "Джон Уик 4", year: 2023, rating: 8.1, poster: "https://image.tmdb.org/t/p/w500/7qU2Z4YqFpLmN8xWzKjRcHbS9tY.jpg", genre: "action", isNew: false, isPopular: true },
+                { id: 7, title: "Субстанция", year: 2024, rating: 7.6, poster: "https://image.tmdb.org/t/p/w500/3xP7XcZ8xYpLqW9nRvMkFjG6bHt.jpg", genre: "thriller", isNew: true, isPopular: false },
+                { id: 8, title: "Гладиатор 2", year: 2024, rating: 8.0, poster: "https://image.tmdb.org/t/p/w500/4yP9XcZ8xYpLqW9nRvMkFjG6bHr.jpg", genre: "action", isNew: true, isPopular: true },
+                { id: 9, title: "Анора", year: 2024, rating: 7.8, poster: "https://image.tmdb.org/t/p/w500/5zQ7XcZ8xYpLqW9nRvMkFjG6bHs.jpg", genre: "drama", isNew: true, isPopular: false },
+                { id: 10, title: "Веном: Последний танец", year: 2024, rating: 6.9, poster: "https://image.tmdb.org/t/p/w500/6wP8XcZ8xYpLqW9nRvMkFjG6bHt.jpg", genre: "action", isNew: true, isPopular: false },
+                { id: 11, title: "Головоломка 2", year: 2024, rating: 8.3, poster: "https://image.tmdb.org/t/p/w500/7rK9XcZ8xYpLqW9nRvMkFjG6bHu.jpg", genre: "fantasy", isNew: true, isPopular: true },
+                { id: 12, title: "Тихое место: День первый", year: 2024, rating: 7.4, poster: "https://image.tmdb.org/t/p/w500/8sP6XcZ8xYpLqW9nRvMkFjG6bHv.jpg", genre: "thriller", isNew: true, isPopular: false }
+            ];
+            document.getElementById('moviesCount').innerText = allMovies.length;
+            populateGrids();
+        }
+
+        // Рендер карточки фильма
+        function renderMovieCard(movie) {
+            const genreNames = { action: "Боевик", fantasy: "Фэнтези", drama: "Драма", comedy: "Комедия", thriller: "Триллер" };
+            return `
+                <div class="movie-card" data-genre="${movie.genre}" data-id="${movie.id}">
+                    <div class="movie-poster">
+                        <img src="${movie.poster}" alt="${movie.title}" onerror="this.src='https://placehold.co/300x450/1a1f2e/ffffff?text=${encodeURIComponent(movie.title)}'">
+                        <div class="movie-rating">
+                            <i class="fas fa-star"></i> ${movie.rating}
+                        </div>
+                        <div class="movie-year-badge">${movie.year}</div>
+                    </div>
+                    <div class="movie-info">
+                        <div class="movie-title">${movie.title}</div>
+                        <div class="movie-genre">${genreNames[movie.genre] || movie.genre}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Заполнение сеток
+        function populateGrids() {
+            const popularGrid = document.getElementById('popularMoviesGrid');
+            const newGrid = document.getElementById('newMoviesGrid');
+            const recommendedGrid = document.getElementById('recommendedGrid');
+
+            const popularMovies = allMovies.filter(m => m.isPopular).slice(0, 6);
+            const newMovies = allMovies.filter(m => m.isNew).slice(0, 6);
+            const recommendedMovies = allMovies.filter(m => !m.isPopular && m.isNew).slice(0, 4);
+
+            popularGrid.innerHTML = popularMovies.map(m => renderMovieCard(m)).join('');
+            newGrid.innerHTML = newMovies.map(m => renderMovieCard(m)).join('');
+            recommendedGrid.innerHTML = recommendedMovies.map(m => renderMovieCard(m)).join('');
+        }
+
+        // Фильтрация по жанру
+        function setupFilters() {
+            const tags = document.querySelectorAll('.genre-tag');
+            tags.forEach(tag => {
+                tag.addEventListener('click', () => {
+                    tags.forEach(t => t.classList.remove('active'));
+                    tag.classList.add('active');
+                    const genre = tag.dataset.genre;
+                    const allCards = document.querySelectorAll('.movie-card');
+                    allCards.forEach(card => {
+                        if (genre === 'all' || card.dataset.genre === genre) {
+                            card.style.display = 'block';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                });
+            });
+        }
+
+        // Карусель
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.hero-slide');
+        const dots = document.querySelectorAll('.slider-dot');
+
+        function changeSlide(index) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            dots.forEach(dot => dot.classList.remove('active'));
+            slides[index].classList.add('active');
+            dots[index].classList.add('active');
+            currentSlide = index;
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % slides.length;
+            changeSlide(currentSlide);
+        }
+
+        if (slides.length > 0) {
+            setInterval(nextSlide, 5000);
+            dots.forEach((dot, i) => {
+                dot.addEventListener('click', () => changeSlide(i));
+            });
+        }
+
+        // Обработчики кликов
+        function setupHandlers() {
+            // Клик по карточке фильма - переход на страницу бронирования
+            document.addEventListener('click', (e) => {
+                const card = e.target.closest('.movie-card');
+                if (card) {
+                    const movieId = card.dataset.id;
+                    if (movieId) {
+                        goToBooking(movieId);
+                    }
+                }
+            });
+
+            // Обработка кнопок "Купить билет" в слайдере и везде
+            document.querySelectorAll('.buy-ticket-btn, .btn-secondary').forEach(btn => {
+                // Убираем старые обработчики, если есть
+                btn.removeEventListener('click', handleBuyTicket);
+                btn.addEventListener('click', handleBuyTicket);
+            });
+
+            // Обработка кнопок "Трейлер"
+            document.querySelectorAll('.btn-primary').forEach(btn => {
+                btn.removeEventListener('click', handleTrailer);
+                btn.addEventListener('click', handleTrailer);
+            });
+        }
+
+        function handleBuyTicket(e) {
+            e.stopPropagation();
+            const btn = e.currentTarget;
+            let movieId = btn.dataset.movieId;
+
+            // Если нет data-movie-id, пытаемся найти ближайший слайд или карточку
+            if (!movieId) {
+                const slide = btn.closest('.hero-slide');
+                if (slide && slide.dataset.movieId) {
+                    movieId = slide.dataset.movieId;
+                } else {
+                    const card = btn.closest('.movie-card');
+                    if (card && card.dataset.id) {
+                        movieId = card.dataset.id;
+                    }
+                }
+            }
+
+            if (movieId) {
+                goToBooking(movieId);
+            } else {
+                alert('Информация о фильме временно недоступна');
+            }
+        }
+
+        function handleTrailer(e) {
+            e.stopPropagation();
+            alert('🎥 Трейлер скоро будет доступен!');
+        }
+
+        // Поиск
+        function setupSearch() {
+            const searchInput = document.querySelector('.search-box input');
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    const query = e.target.value.toLowerCase();
+                    const allCards = document.querySelectorAll('.movie-card');
+                    allCards.forEach(card => {
+                        const title = card.querySelector('.movie-title')?.innerText.toLowerCase() || '';
+                        if (title.includes(query)) {
+                            card.style.display = 'block';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                });
+            }
+        }
+
+        // Обновляем обработчики после загрузки динамического контента
+        function refreshHandlers() {
+            setupHandlers();
+        }
+
+        // Переопределяем populateGrids для добавления обработчиков после загрузки
+        const originalPopulateGrids = populateGrids;
+        window.populateGrids = function() {
+            originalPopulateGrids();
+            refreshHandlers();
+        };
+
+        populateGrids = function() {
+            originalPopulateGrids();
+            refreshHandlers();
+        };
+
+        // Инициализация
+        loadMoviesFromServer();
+        setupFilters();
+        setupHandlers();
+        setupSearch();
+    </script>
+</body>
+</html>

@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бронирование билетов - КиноFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0c15 0%, #05070c 100%);
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 100px 24px 40px;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(5, 7, 12, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding: 14px 0;
+        }
+
+        .header-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.6rem;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+            color: white;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+            color: #e50914;
+        }
+
+        .logo-text {
+            background: linear-gradient(135deg, #e50914, #ff6b4a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .back-btn {
+            background: rgba(255,255,255,0.08);
+            padding: 10px 24px;
+            border-radius: 40px;
+            text-decoration: none;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateX(-5px);
+        }
+
+        /* Movie Info Card */
+        .movie-info-card {
+            background: linear-gradient(135deg, #121624, #0f1119);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 40px;
+            display: flex;
+            gap: 30px;
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .movie-poster-small {
+            width: 120px;
+            height: 180px;
+            border-radius: 12px;
+            object-fit: cover;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .movie-details {
+            flex: 1;
+        }
+
+        .movie-details h1 {
+            font-size: 2rem;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #fff, #e0e4ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .movie-meta {
+            display: flex;
+            gap: 20px;
+            color: #8b92b0;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        /* Session Selector */
+        .session-selector {
+            background: rgba(255,255,255,0.03);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: #e50914;
+        }
+
+        .sessions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .session-card {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .session-card:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-3px);
+        }
+
+        .session-card.selected {
+            border-color: #e50914;
+            background: rgba(229,9,20,0.1);
+            box-shadow: 0 0 20px rgba(229,9,20,0.2);
+        }
+
+        .session-time {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #e50914;
+            margin-bottom: 8px;
+        }
+
+        .session-hall {
+            color: #8b92b0;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .session-price {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #ffb43b;
+        }
+
+        .session-price small {
+            font-size: 0.8rem;
+            font-weight: normal;
+            color: #8b92b0;
+        }
+
+        /* Hall Layout */
+        .hall-container {
+            background: rgba(255,255,255,0.03);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .screen {
+            background: linear-gradient(180deg, #2a2f3f 0%, #1a1f2e 100%);
+            text-align: center;
+            padding: 12px;
+            margin: 0 auto 40px;
+            width: 80%;
+            border-radius: 12px;
+            color: #8b92b0;
+            font-weight: 600;
+            letter-spacing: 2px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .seats-wrapper {
+            overflow-x: auto;
+            padding: 20px 0;
+        }
+
+        .seats-grid {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            min-width: min-content;
+        }
+
+        .seat-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .row-label {
+            width: 50px;
+            text-align: right;
+            color: #8b92b0;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .seats {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .seat {
+            width: 45px;
+            height: 45px;
+            background: #2a2f3f;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .seat:hover:not(.booked) {
+            background: #e50914;
+            transform: scale(1.05);
+        }
+
+        .seat.selected {
+            background: #e50914;
+            box-shadow: 0 0 15px rgba(229,9,20,0.5);
+        }
+
+        .seat.booked {
+            background: #1a1f2e;
+            cursor: not-allowed;
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+
+        .seat.available {
+            background: #2a2f3f;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            color: #8b92b0;
+        }
+
+        .legend-box {
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+        }
+
+        .legend-box.available {
+            background: #2a2f3f;
+        }
+        .legend-box.selected {
+            background: #e50914;
+        }
+        .legend-box.booked {
+            background: #1a1f2e;
+            opacity: 0.5;
+        }
+
+        /* Booking Summary */
+        .booking-summary {
+            background: linear-gradient(135deg, #121624, #0f1119);
+            border-radius: 20px;
+            padding: 24px;
+            position: sticky;
+            bottom: 20px;
+            margin-top: 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .summary-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .selected-info {
+            flex: 1;
+        }
+
+        .selected-info p {
+            color: #8b92b0;
+            margin-bottom: 5px;
+        }
+
+        .selected-info strong {
+            color: #e50914;
+            font-size: 1.2rem;
+        }
+
+        .total-price {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #ffb43b;
+        }
+
+        .book-btn {
+            background: linear-gradient(135deg, #e50914, #ff2a3b);
+            border: none;
+            padding: 14px 40px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .book-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(229,9,20,0.4);
+        }
+
+        .book-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #8b92b0;
+        }
+
+        .error-message {
+            background: rgba(229,9,20,0.2);
+            border: 1px solid #e50914;
+            border-radius: 12px;
+            padding: 12px 20px;
+            margin: 20px 0;
+            color: #ff6b6b;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding-top: 140px;
+            }
+            .movie-info-card {
+                flex-direction: column;
+                text-align: center;
+            }
+            .seat {
+                width: 35px;
+                height: 35px;
+                font-size: 0.7rem;
+            }
+            .row-label {
+                width: 40px;
+                font-size: 0.7rem;
+            }
+            .summary-content {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <a href="/" class="logo">
+                <i class="fas fa-clapperboard logo-icon"></i>
+                <span class="logo-text">КиноFlow</span>
+            </a>
+            <a href="/" class="back-btn">
+                <i class="fas fa-arrow-left"></i> На главную
+            </a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="movieInfo" class="movie-info-card">
+            <div class="loading">Загрузка информации о фильме...</div>
+        </div>
+
+        <div id="sessionSection" style="display: none;">
+            <div class="session-selector">
+                <div class="section-title">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Выберите сеанс</span>
+                </div>
+                <div id="sessionsList" class="sessions-grid">
+                    <div class="loading">Загрузка сеансов...</div>
+                </div>
+            </div>
+
+            <div id="hallSection" style="display: none;">
+                <div class="hall-container">
+                    <div class="section-title">
+                        <i class="fas fa-couch"></i>
+                        <span>Выберите места</span>
+                    </div>
+                    <div class="screen">
+                        <i class="fas fa-film"></i> ЭКРАН
+                    </div>
+                    <div class="seats-wrapper">
+                        <div id="seatsGrid" class="seats-grid"></div>
+                    </div>
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-box available"></div>
+                            <span>Свободно</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box selected"></div>
+                            <span>Выбрано</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box booked"></div>
+                            <span>Занято</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="bookingSummary" class="booking-summary" style="display: none;">
+                <div class="summary-content">
+                    <div class="selected-info">
+                        <p><i class="fas fa-ticket-alt"></i> Выбранные места:</p>
+                        <strong id="selectedSeatsList">-</strong>
+                    </div>
+                    <div>
+                        <div class="total-price" id="totalPrice">0 ₽</div>
+                        <small style="color:#8b92b0">за 1 билет</small>
+                    </div>
+                    <button class="book-btn" id="bookButton">
+                        <i class="fas fa-check-circle"></i> Забронировать
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Получаем ID фильма из URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const movieId = urlParams.get('movie_id');
+
+        // Глобальные переменные
+        let movie = null;
+        let sessions = [];
+        let selectedSession = null;
+        let selectedSeats = [];
+        let bookedSeats = [];
+
+        // API URL (замените на ваш реальный endpoint)
+        const API_URL = '/cinema/api/';
+
+        // Загрузка информации о фильме
+        async function loadMovie() {
+            if (!movieId) {
+                showError('Фильм не выбран');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}movies/${movieId}/`);
+                if (!response.ok) throw new Error('Фильм не найден');
+                movie = await response.json();
+                renderMovieInfo();
+                await loadSessions();
+            } catch (error) {
+                console.error('Ошибка загрузки фильма:', error);
+                // Демо-данные для тестирования
+                movie = {
+                    id: parseInt(movieId),
+                    title: "Дюна: Часть вторая",
+                    year: 2024,
+                    rating: 8.7,
+                    genre: "фантастика",
+                    duration: "166 мин",
+                    poster: "https://image.tmdb.org/t/p/w500/8b8d8wFfMqU4u3cQ9qVrK7fXv2E.jpg"
+                };
+                renderMovieInfo();
+                await loadSessions();
+            }
+        }
+
+        function renderMovieInfo() {
+            const container = document.getElementById('movieInfo');
+            if (!movie) return;
+
+            container.innerHTML = `
+                <img src="${movie.poster || 'https://via.placeholder.com/120x180/1a1f2e/ffffff?text=' + encodeURIComponent(movie.title)}"
+                     class="movie-poster-small"
+                     onerror="this.src='https://via.placeholder.com/120x180/1a1f2e/ffffff?text=No+Poster'">
+                <div class="movie-details">
+                    <h1>${movie.title}</h1>
+                    <div class="movie-meta">
+                        <span><i class="fas fa-calendar"></i> ${movie.year || '2024'}</span>
+                        <span><i class="fas fa-star" style="color:#ffb43b;"></i> ${movie.rating || '?'}/10</span>
+                        <span><i class="fas fa-tag"></i> ${movie.genre || 'Боевик'}</span>
+                        <span><i class="fas fa-clock"></i> ${movie.duration || '120 мин'}</span>
+                    </div>
+                    <p style="color: #b9c3e6; line-height: 1.6;">${movie.description || 'Выберите удобный сеанс и места в зале для просмотра этого захватывающего фильма.'}</p>
+                </div>
+            `;
+        }
+
+        // Загрузка сеансов
+        async function loadSessions() {
+            try {
+                const response = await fetch(`${API_URL}sessions/?movie_id=${movieId}`);
+                if (!response.ok) throw new Error('Ошибка загрузки сеансов');
+                sessions = await response.json();
+                renderSessions();
+                document.getElementById('sessionSection').style.display = 'block';
+            } catch (error) {
+                console.error('Ошибка загрузки сеансов:', error);
+                // Демо-данные для тестирования
+                sessions = [
+                    { id: 1, start_time: "2024-03-25T14:00:00", hall: "Зал 1", price: 490, rows: 8, seats_per_row: 10 },
+                    { id: 2, start_time: "2024-03-25T17:30:00", hall: "Зал 1", price: 590, rows: 8, seats_per_row: 10 },
+                    { id: 3, start_time: "2024-03-25T20:00:00", hall: "Зал 2", price: 690, rows: 10, seats_per_row: 12 },
+                    { id: 4, start_time: "2024-03-26T14:00:00", hall: "Зал 1", price: 490, rows: 8, seats_per_row: 10 },
+                ];
+                renderSessions();
+                document.getElementById('sessionSection').style.display = 'block';
+            }
+        }
+
+        function renderSessions() {
+            const container = document.getElementById('sessionsList');
+            if (!sessions.length) {
+                container.innerHTML = '<div class="loading">Нет доступных сеансов</div>';
+                return;
+            }
+
+            container.innerHTML = sessions.map(session => `
+                <div class="session-card" data-session-id="${session.id}">
+                    <div class="session-time">
+                        <i class="far fa-clock"></i> ${formatDateTime(session.start_time)}
+                    </div>
+                    <div class="session-hall">
+                        <i class="fas fa-building"></i> ${session.hall}
+                    </div>
+                    <div class="session-price">
+                        ${session.price} ₽ <small>билет</small>
+                    </div>
+                </div>
+            `).join('');
+
+            // Добавляем обработчики кликов
+            document.querySelectorAll('.session-card').forEach(card => {
+                card.addEventListener('click', () => selectSession(parseInt(card.dataset.sessionId)));
+            });
+        }
+
+        function formatDateTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('ru-RU', {
+                day: 'numeric',
+                month: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        async function selectSession(sessionId) {
+            // Обновляем визуальное выделение
+            document.querySelectorAll('.session-card').forEach(card => {
+                card.classList.remove('selected');
+                if (parseInt(card.dataset.sessionId) === sessionId) {
+                    card.classList.add('selected');
+                }
+            });
+
+            selectedSession = sessions.find(s => s.id === sessionId);
+            selectedSeats = [];
+
+            // Загружаем схему зала
+            await loadHallLayout(sessionId);
+            document.getElementById('hallSection').style.display = 'block';
+            updateBookingSummary();
+        }
+
+        async function loadHallLayout(sessionId) {
+            try {
+                const response = await fetch(`${API_URL}sessions/${sessionId}/seats/`);
+                if (!response.ok) throw new Error('Ошибка загрузки схемы зала');
+                const data = await response.json();
+                renderSeats(data);
+            } catch (error) {
+                console.error('Ошибка загрузки мест:', error);
+                // Демо-данные
+                const session = sessions.find(s => s.id === sessionId);
+                renderDemoSeats(session);
+            }
+        }
+
+        function renderDemoSeats(session) {
+            const rows = session.rows || 8;
+            const seatsPerRow = session.seats_per_row || 10;
+            // Генерируем случайные занятые места для демо
+            bookedSeats = [];
+            for (let i = 0; i < rows; i++) {
+                for (let j = 0; j < seatsPerRow; j++) {
+                    if (Math.random() < 0.2) { // 20% занятых мест
+                        bookedSeats.push({ row: i + 1, seat: j + 1 });
+                    }
+                }
+            }
+            renderSeatsGrid(rows, seatsPerRow, bookedSeats);
+        }
+
+        function renderSeats(data) {
+            if (data.rows && data.seats_per_row) {
+                const booked = data.available ? [] : (data.booked_seats || []);
+                renderSeatsGrid(data.rows, data.seats_per_row, booked);
+            } else if (data.available) {
+                // Если API возвращает список доступных мест
+                const rows = data.rows || 8;
+                const seatsPerRow = data.seats_per_row || 10;
+                const booked = [];
+                renderSeatsGrid(rows, seatsPerRow, booked);
+            }
+        }
+
+        function renderSeatsGrid(rows, seatsPerRow, bookedSeatsArray) {
+            const container = document.getElementById('seatsGrid');
+            container.innerHTML = '';
+
+            for (let row = 1; row <= rows; row++) {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'seat-row';
+
+                const rowLabel = document.createElement('div');
+                rowLabel.className = 'row-label';
+                rowLabel.textContent = `${row} ряд`;
+                rowDiv.appendChild(rowLabel);
+
+                const seatsDiv = document.createElement('div');
+                seatsDiv.className = 'seats';
+
+                for (let seat = 1; seat <= seatsPerRow; seat++) {
+                    const seatDiv = document.createElement('div');
+                    seatDiv.className = 'seat';
+                    const isBooked = bookedSeatsArray.some(b => b.row === row && b.seat === seat);
+                    const isSelected = selectedSeats.some(s => s.row === row && s.seat === seat);
+
+                    if (isBooked) {
+                        seatDiv.classList.add('booked');
+                    } else if (isSelected) {
+                        seatDiv.classList.add('selected');
+                    } else {
+                        seatDiv.classList.add('available');
+                    }
+
+                    seatDiv.textContent = seat;
+                    seatDiv.dataset.row = row;
+                    seatDiv.dataset.seat = seat;
+
+                    if (!isBooked) {
+                        seatDiv.addEventListener('click', () => toggleSeat(row, seat));
+                    }
+
+                    seatsDiv.appendChild(seatDiv);
+                }
+
+                rowDiv.appendChild(seatsDiv);
+                container.appendChild(rowDiv);
+            }
+        }
+
+        function toggleSeat(row, seat) {
+            const index = selectedSeats.findIndex(s => s.row === row && s.seat === seat);
+
+            if (index === -1) {
+                // Добавляем место
+                selectedSeats.push({ row, seat });
+            } else {
+                // Удаляем место
+                selectedSeats.splice(index, 1);
+            }
+
+            // Перерисовываем схему зала с обновленными выбранными местами
+            if (selectedSession) {
+                loadHallLayout(selectedSession.id);
+            }
+
+            updateBookingSummary();
+        }
+
+        function updateBookingSummary() {
+            const summaryDiv = document.getElementById('bookingSummary');
+            const selectedSeatsList = document.getElementById('selectedSeatsList');
+            const totalPriceSpan = document.getElementById('totalPrice');
+            const bookButton = document.getElementById('bookButton');
+
+            if (selectedSeats.length === 0) {
+                summaryDiv.style.display = 'none';
+                return;
+            }
+
+            summaryDiv.style.display = 'block';
+            const seatsText = selectedSeats.map(s => `${s.row} ряд/${s.seat} место`).join(', ');
+            selectedSeatsList.textContent = seatsText;
+
+            const totalPrice = selectedSeats.length * (selectedSession?.price || 0);
+            totalPriceSpan.innerHTML = `${totalPrice} ₽ <small style="font-size:0.8rem;">за ${selectedSeats.length} ${getSeatsWord(selectedSeats.length)}</small>`;
+
+            bookButton.disabled = false;
+        }
+
+        function getSeatsWord(count) {
+            if (count === 1) return 'билет';
+            if (count >= 2 && count <= 4) return 'билета';
+            return 'билетов';
+        }
+
+        // Бронирование билетов
+        async function bookTickets() {
+            if (!selectedSession || selectedSeats.length === 0) {
+                alert('Пожалуйста, выберите сеанс и места');
+                return;
+            }
+
+            const bookButton = document.getElementById('bookButton');
+            bookButton.disabled = true;
+            bookButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Бронирование...';
+
+            try {
+                // Бронируем каждое место отдельно
+                const bookingPromises = selectedSeats.map(seat =>
+                    fetch(`${API_URL}tickets/`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            session_id: selectedSession.id,
+                            row: seat.row,
+                            seat: seat.seat,
+                            // user_id: можно добавить если есть аутентификация
+                        })
+                    })
+                );
+
+                const responses = await Promise.all(bookingPromises);
+                const allSuccess = responses.every(r => r.ok);
+
+                if (allSuccess) {
+                    alert(`✅ Бронирование успешно завершено!\n\nФильм: ${movie.title}\nСеанс: ${formatDateTime(selectedSession.start_time)}\nЗал: ${selectedSession.hall}\nМеста: ${selectedSeats.map(s => `${s.row} ряд/${s.seat}`).join(', ')}\nСумма: ${selectedSeats.length * selectedSession.price} ₽\n\nСпасибо за покупку!`);
+
+                    // Перенаправляем на главную или страницу успеха
+                    window.location.href = '/';
+                } else {
+                    throw new Error('Ошибка при бронировании некоторых мест');
+                }
+            } catch (error) {
+                console.error('Ошибка бронирования:', error);
+                alert('❌ Произошла ошибка при бронировании. Пожалуйста, попробуйте снова.');
+                bookButton.disabled = false;
+                bookButton.innerHTML = '<i class="fas fa-check-circle"></i> Забронировать';
+            }
+        }
+
+        function showError(message) {
+            const container = document.getElementById('movieInfo');
+            container.innerHTML = `
+                <div class="error-message">
+                    <i class="fas fa-exclamation-triangle"></i> ${message}
+                </div>
+            `;
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!movieId) {
+                showError('Фильм не выбран. Пожалуйста, вернитесь на главную страницу и выберите фильм.');
+                return;
+            }
+
+            loadMovie();
+
+            // Обработчик кнопки бронирования
+            document.getElementById('bookButton').addEventListener('click', bookTickets);
+        });
+    </script>
+</body>
+</html>

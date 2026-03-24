@@ -16,23 +16,21 @@ Including another URLconf
 """
 from django.conf import settings
 from django.contrib import admin
-from django.urls import path,include
 from . import views
+from django.urls import path,include
 from debug_toolbar.toolbar import debug_toolbar_urls
+from django.conf.urls.static import static
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('category/', views.category, name='categories'),
-
-    path('category_created/', views.category, name='category_created'),
-
-    path('category_update/', views.category, name='category_update'),
-
-    path('category_delete/', views.category, name='category_delete'),
-
-
-
-] + debug_toolbar_urls()
+                path('', views.index, name='index'),
+                path('admin/', admin.site.urls),
+                path('api/movies/', views.get_movies_data, name='api_movies'),
+                path('api/movie/<int:movie_id>/', views.get_movie_detail, name='api_movie_detail'),
+                path('tickets/', views.ticket_cinema, name='tickets'),
+              ] + debug_toolbar_urls()
 urlpatterns += [
     path('', include('django.contrib.auth.urls')),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -62,7 +62,8 @@ class Hall(models.Model):
         verbose_name_plural = 'Зал'
 
 
-class Movie(models.Model):  # твой продукт
+class Movie(models.Model):
+    is_active = models.BooleanField(default=True, verbose_name='Активен')
     name = models.CharField(max_length=200)
     category = models.ForeignKey(Category, on_delete=models.CASCADE)
 
